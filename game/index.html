@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockwork Conservatory — a point-and-click adventure</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="The Clockwork Conservatory point-and-click game canvas"></canvas>
+
+  <div id="objective-bar">
+    <span id="objective-label">Goal</span>
+    <span id="objective-text">Find Professor Alder and learn why the clock stopped.</span>
+    <span id="clock-chip">🕚 11:47</span>
+  </div>
+
+  <div id="hover-label" hidden></div>
+
+  <div id="speech" hidden>
+    <div id="speech-name">Wren</div>
+    <div id="speech-text"></div>
+    <div id="speech-more">click ▸</div>
+  </div>
+
+  <div id="choices" hidden></div>
+
+  <div id="inventory-bar">
+    <div id="inventory-items" aria-label="Inventory"></div>
+    <div id="inventory-side">
+      <div id="selected-label">Click a glowing thing to use it. Click an item, then a thing, to combine.</div>
+      <div id="bar-buttons">
+        <button id="hint-btn" type="button">💡 Hint <span class="key">H</span></button>
+        <button id="sound-btn" type="button">🔊 Sound</button>
+        <button id="help-btn" type="button">? Help</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint-box" hidden>
+    <div id="hint-title">Hint</div>
+    <div id="hint-text"></div>
+    <button id="hint-close" type="button">Got it</button>
+  </div>
+
+  <div id="clock-overlay" hidden>
+    <div id="clock-panel">
+      <h2>Set the conservatory clock</h2>
+      <canvas id="clock-face" width="300" height="300"></canvas>
+      <div id="clock-readout">11:47</div>
+      <div class="clock-controls">
+        <button id="min-back" type="button">◀ −1 min</button>
+        <button id="min-fwd" type="button">+1 min ▶</button>
+        <button id="min-fwd5" type="button">+5 min ⏩</button>
+      </div>
+      <p class="clock-note">“Wind her five shy of twelve, so the chime calls the lily open.”</p>
+      <div class="clock-controls">
+        <button id="clock-set" type="button" class="primary">Ring the chime</button>
+        <button id="clock-cancel" type="button">Step back</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="title-screen">
+    <div id="title-card">
+      <div class="title-kicker">a point-and-click adventure in one midnight</div>
+      <h1>The Clockwork<br>Conservatory</h1>
+      <p class="title-story">The great glasshouse clock stopped at <b>11:47</b>. At midnight the moon-lily
+      blooms for one hour — or not at all for a hundred years. You are <b>Wren</b>, apprentice
+      horologist-botanist. Mend the clock, and save the bloom.</p>
+      <div class="howto">
+        <div><b>Click</b> a glowing hotspot to walk there and use it</div>
+        <div><b>Click an item</b>, then a hotspot — or another item — to combine</div>
+        <div><b>Talk</b> to Professor Alder; he remembers what you've done</div>
+        <div><b>H</b> for a hint · <b>Esc</b> to put an item down · works with touch</div>
+      </div>
+      <button id="start-btn" type="button">Begin — thirteen minutes to midnight</button>
+      <p class="title-foot">~8 minutes · no saves, no fail state · every puzzle follows the story</p>
+    </div>
+  </div>
+
+  <div id="win-screen" hidden>
+    <div id="win-card">
+      <div class="title-kicker">midnight</div>
+      <h1>The lily blooms 🌙</h1>
+      <p id="win-text">The chime rolls through the glass, and the moon-lily opens like a held breath
+      let go. Professor Alder gathers three silver seeds in his ghostly palm.</p>
+      <p id="win-stats"></p>
+      <button id="again-btn" type="button">Play again</button>
+    </div>
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
