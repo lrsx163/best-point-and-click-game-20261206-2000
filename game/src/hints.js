@@ -1,12 +1,15 @@
-// Progressive hints: three tiers per objective — a nudge, a direction, and
-// the plain answer. The tier resets whenever the objective changes.
+// Tiered hints with a visible ladder: tier 1 nudges, tier 2 directs,
+// tier 3 answers plainly. The tier resets when the objective changes, the
+// hint box shows tier dots, and every hint used is counted — Alder notices.
+// Standing in the herb nook before the owl is solved, hints turn to the owl.
 
-import { currentObjective } from './state.js';
+import { state, currentObjective } from './state.js';
+import { noteHintUse } from './memory.js';
 
 const HINTS = {
   meet: [
     'Someone translucent is waiting by the clock in the entrance.',
-    'Click Professor Alder (right side of the entrance) to talk.',
+    'Click Professor Alder (right side of the entrance) to talk. Tab also cycles hotspots.',
     'Talk to Professor Alder: he explains the crank, the oil and the time.',
   ],
   getCan: [
@@ -74,17 +77,33 @@ const HINTS = {
     'Click the clock face in the loft and set 11:55, then ring the chime.',
     'Set the clock to 11:55 exactly — five minutes before midnight — and ring.',
   ],
-  done: ['The lily blooms. There is nothing left but to enjoy it.'],
+  done: ['The lily blooms. Choose what the seeds become.'],
 };
 
-let lastObjective = null;
+const OWL_HINTS = [
+  'The stone owl guards something glowing. Its plaque is a riddle; the planters are labelled.',
+  'Read the plaque and all three labels (they are in your journal, J). Sleeper, ghost, star.',
+  'Click the planters in this order: night jasmine, ghost orchid, star mint. Then click the owl for the starlight seed.',
+];
+
+let lastKey = null;
 let tier = 0;
 
 export function nextHint() {
-  const objective = currentObjective();
-  if (objective !== lastObjective) { lastObjective = objective; tier = 0; }
-  const ladder = HINTS[objective] || HINTS.done;
-  const text = ladder[Math.min(tier, ladder.length - 1)];
+  noteHintUse();
+  const inNook = state.scene === 'nook' && !state.flags.owlSolved;
+  const key = inNook ? 'owl' : currentObjective();
+  if (key !== lastKey) { lastKey = key; tier = 0; }
+  const ladder = inNook ? OWL_HINTS : (HINTS[key] || HINTS.done);
+  const shownTier = Math.min(tier, ladder.length - 1);
+  const text = ladder[shownTier];
   tier = Math.min(tier + 1, ladder.length - 1);
-  return { title: tier === 0 ? 'A nudge' : tier === 1 ? 'A stronger hint' : 'The answer', text };
+  const titles = ['Hint 1 of 3 · a nudge', 'Hint 2 of 3 · a direction', 'Hint 3 of 3 · the answer'];
+  return { title: titles[shownTier], text, tier: shownTier + 1, tiers: ladder.length };
+}
+
+export function hintTierLabel(tierNumber, tiers) {
+  let dots = '';
+  for (let i = 1; i <= tiers; i++) dots += i <= tierNumber ? '●' : '○';
+  return dots;
 }

@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="stage">
-  <canvas id="game" width="1280" height="720" aria-label="The Clockwork Conservatory point-and-click game canvas"></canvas>
+  <canvas id="game" width="1280" height="720" aria-label="The Clockwork Conservatory point-and-click game canvas. Tab cycles labelled hotspots, Enter uses one."></canvas>
 
   <div id="objective-bar">
     <span id="objective-label">Goal</span>
@@ -17,10 +17,15 @@
     <span id="clock-chip">🕚 11:47</span>
   </div>
 
+  <div id="scene-card" hidden><span id="scene-card-name"></span></div>
+
   <div id="hover-label" hidden></div>
 
   <div id="speech" hidden>
-    <div id="speech-name">Wren</div>
+    <div id="speech-head">
+      <span id="speech-portrait">🧣</span>
+      <span id="speech-name">Wren</span>
+    </div>
     <div id="speech-text"></div>
     <div id="speech-more">click ▸</div>
   </div>
@@ -30,9 +35,10 @@
   <div id="inventory-bar">
     <div id="inventory-items" aria-label="Inventory"></div>
     <div id="inventory-side">
-      <div id="selected-label">Click a glowing thing to use it. Click an item, then a thing, to combine.</div>
+      <div id="selected-label">Click a labelled hotspot to use it.</div>
       <div id="bar-buttons">
         <button id="hint-btn" type="button">💡 Hint <span class="key">H</span></button>
+        <button id="journal-btn" type="button">📖 Journal <span class="key">J</span></button>
         <button id="sound-btn" type="button">🔊 Sound</button>
         <button id="help-btn" type="button">? Help</button>
       </div>
@@ -40,9 +46,28 @@
   </div>
 
   <div id="hint-box" hidden>
-    <div id="hint-title">Hint</div>
+    <div id="hint-head">
+      <span id="hint-title">Hint</span>
+      <span id="hint-dots">●○○</span>
+    </div>
     <div id="hint-text"></div>
-    <button id="hint-close" type="button">Got it</button>
+    <div id="hint-actions">
+      <button id="hint-next" type="button">Next hint ▸</button>
+      <button id="hint-close" type="button">Got it</button>
+    </div>
+  </div>
+
+  <div id="journal-box" hidden>
+    <div id="journal-head">
+      <span>📖 Wren's journal</span>
+      <button id="journal-close" type="button">Close ✕</button>
+    </div>
+    <h3>Tonight's work</h3>
+    <ul id="journal-checklist"></ul>
+    <h3>Clues read</h3>
+    <ul id="journal-clues"></ul>
+    <h3>What Alder remembers</h3>
+    <ul id="journal-memories"></ul>
   </div>
 
   <div id="clock-overlay" hidden>
@@ -50,12 +75,13 @@
       <h2>Set the conservatory clock</h2>
       <canvas id="clock-face" width="300" height="300"></canvas>
       <div id="clock-readout">11:47</div>
+      <div id="clock-shy">13 minutes shy of twelve</div>
       <div class="clock-controls">
         <button id="min-back" type="button">◀ −1 min</button>
         <button id="min-fwd" type="button">+1 min ▶</button>
         <button id="min-fwd5" type="button">+5 min ⏩</button>
       </div>
-      <p class="clock-note">“Wind her five shy of twelve, so the chime calls the lily open.”</p>
+      <p class="clock-note">“Wind her five shy of twelve, so the chime calls the lily open.” Arrow keys nudge the time.</p>
       <div class="clock-controls">
         <button id="clock-set" type="button" class="primary">Ring the chime</button>
         <button id="clock-cancel" type="button">Step back</button>
@@ -69,15 +95,16 @@
       <h1>The Clockwork<br>Conservatory</h1>
       <p class="title-story">The great glasshouse clock stopped at <b>11:47</b>. At midnight the moon-lily
       blooms for one hour — or not at all for a hundred years. You are <b>Wren</b>, apprentice
-      horologist-botanist. Mend the clock, and save the bloom.</p>
+      horologist-botanist. Mend the clock, solve the stone owl, and choose what the seeds become.</p>
       <div class="howto">
-        <div><b>Click</b> a glowing hotspot to walk there and use it</div>
+        <div><b>Click</b> a labelled hotspot to walk there and use it</div>
         <div><b>Click an item</b>, then a hotspot — or another item — to combine</div>
         <div><b>Talk</b> to Professor Alder; he remembers what you've done</div>
-        <div><b>H</b> for a hint · <b>Esc</b> to put an item down · works with touch</div>
+        <div><b>Tab + Enter</b> play by keyboard · <b>H</b> tiered hints · <b>J</b> journal · touch works</div>
+        <div><b>Two endings</b> at the bloom — the herb nook past the lily hides a starlight seed</div>
       </div>
       <button id="start-btn" type="button">Begin — thirteen minutes to midnight</button>
-      <p class="title-foot">~8 minutes · no saves, no fail state · every puzzle follows the story</p>
+      <p class="title-foot">~10 minutes · no saves, no fail state · every puzzle follows the story</p>
     </div>
   </div>
 
@@ -85,8 +112,8 @@
     <div id="win-card">
       <div class="title-kicker">midnight</div>
       <h1>The lily blooms 🌙</h1>
-      <p id="win-text">The chime rolls through the glass, and the moon-lily opens like a held breath
-      let go. Professor Alder gathers three silver seeds in his ghostly palm.</p>
+      <div id="win-ending">Ending: The Midnight Garden</div>
+      <p id="win-text">The chime rolls through the glass, and the moon-lily opens like a held breath let go.</p>
       <p id="win-stats"></p>
       <button id="again-btn" type="button">Play again</button>
     </div>

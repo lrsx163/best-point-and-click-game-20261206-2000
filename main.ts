@@ -1,9 +1,15 @@
-// The Clockwork Conservatory — make.fun best point-and-click game entry (Node 22, stdlib only).
-// Hands the game in: copies game/ and screenshots/ beside this file into /output (or
-// MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json with buildDossier
-// from the kit's vendor/makefun-game.ts, copied unchanged. Run locally:
+// The Clockwork Conservatory — make.fun best point-and-click game entry,
+// improved edition (Node 22, standard library only). Hands the game in:
+// copies game/ and screenshots/ beside this file into /output (or
+// MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
+// with buildDossier from the kit's vendor/makefun-game.ts, copied
+// unchanged. Run locally:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // Play locally with: node serve.ts  (then open http://localhost:8080)
+// The improved edition adds a fifth scene (the herb nook and its stone-owl
+// riddle), a starlight seed, two endings, Alder's deeper memory, tiered
+// hints with a journal, labelled hotspots, full keyboard play, per-room
+// ambience, and brighter painted scenes — all static files under game/.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

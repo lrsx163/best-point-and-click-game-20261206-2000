@@ -1,4 +1,8 @@
-// Game state: flags, inventory, objectives. One object, reset by newGame().
+// Game state for The Clockwork Conservatory (improved edition).
+// One state object holds the story flags, the inventory, Wren's position,
+// Professor Alder's memories of the player, and the journal's clue list.
+// currentObjective() derives the goal from flags, so the goal bar, the
+// hints and the journal checklist can never disagree with the story.
 
 export const ITEMS = {
   wateringCan: { icon: '🫗', name: 'Watering can', fullName: 'Watering can (full)' },
@@ -8,42 +12,54 @@ export const ITEMS = {
   brassKey: { icon: '🗝️', name: 'Brass key' },
   oilCan: { icon: '🛢️', name: 'Oil can', fullName: 'Oil can (full)' },
   crank: { icon: '🕹️', name: 'Crank handle' },
+  starlightSeed: { icon: '🌟', name: 'Starlight seed' },
 };
 
 export const state = {
   started: false,
   won: false,
+  ending: null,
   scene: 'entrance',
   inventory: [],
   selected: null,
   flags: {},
+  memories: [],
+  clues: [],
   hintTier: 0,
   moves: 0,
   startedAt: 0,
   clockMinutes: 11 * 60 + 47,
-  wren: { x: 640, targetX: 640, facing: 1, walking: false, walkPhase: 0, pending: null },
+  wren: { x: 420, targetX: 420, facing: 1, walking: false, walkPhase: 0, pending: null },
   alder: { x: 920, bob: 0 },
-  hoverId: null,
+  focusIndex: -1,
   dialogue: null,
 };
 
 export function newGame() {
   state.started = true;
   state.won = false;
+  state.ending = null;
   state.scene = 'entrance';
   state.inventory = [];
   state.selected = null;
   state.flags = {
     metAlder: false, fernWatered: false, hasCrank: false, canFull: false,
     keyFished: false, cabinetOpen: false, oilFull: false, gearsOiled: false,
-    clockWound: false, wrongChime: false, askedClock: false, askedLily: false,
-    readNote: false, readSeeds: false, sawGlint: false,
+    clockWound: false, wrongChime: false, readNote: false, readSeeds: false,
+    sawGlint: false, triedMagnetAlone: false,
+    wateredBeforeTalk: false, talkedCount: 0, wrongUses: 0, hintUses: 0,
+    visitedNook: false, sawOwl: false, readOwlPlaque: false,
+    readJasmine: false, readOrchid: false, readMint: false,
+    owlProgress: 0, owlSolved: false, hasSeed: false,
   };
+  state.memories = [];
+  state.clues = [];
   state.hintTier = 0;
   state.moves = 0;
   state.startedAt = performance.now();
   state.clockMinutes = 11 * 60 + 47;
   state.wren = { x: 420, targetX: 420, facing: 1, walking: false, walkPhase: 0, pending: null };
+  state.focusIndex = -1;
   state.dialogue = null;
 }
 
@@ -60,13 +76,18 @@ export function take(item) {
 
 export function itemLabel(item) {
   const def = ITEMS[item];
+  if (!def) return item;
   if (item === 'wateringCan' && state.flags.canFull) return def.fullName;
   if (item === 'oilCan' && state.flags.oilFull) return def.fullName;
   return def.name;
 }
 
-// The story's current objective, derived from flags so hints and the goal bar
-// always agree with what the player has actually done.
+export function itemIcon(item) {
+  return ITEMS[item] ? ITEMS[item].icon : '•';
+}
+
+// The main story objective. The herb-nook seed is optional depth, so it
+// never blocks this chain: mend the clock, then choose an ending.
 export function currentObjective() {
   const f = state.flags;
   if (state.won) return 'done';
@@ -103,5 +124,5 @@ export const OBJECTIVE_TEXT = {
   oilGears: 'Oil the dry gears in the clock loft (stairs by the bench).',
   windClock: 'Wind the clock with the crank handle in the loft.',
   setClock: 'Set the clock five shy of twelve, then ring the chime.',
-  done: 'The moon-lily blooms. The conservatory breathes again.',
+  done: 'The moon-lily blooms. Choose what the seeds become.',
 };
